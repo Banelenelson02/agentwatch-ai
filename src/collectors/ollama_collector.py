@@ -80,9 +80,7 @@ def normalize_telemetry(
         "timestamp": timestamp.astimezone(UTC).isoformat(),
         "input_tokens": response["prompt_eval_count"],
         "output_tokens": response["eval_count"],
-        "latency_ms": round(
-            response["total_duration"] / 1_000_000
-        ),
+        "latency_ms": round(response["total_duration"] / 1_000_000),
         "status": "success",
         "error_code": None,
         "source": "real",
@@ -141,9 +139,7 @@ def capture_event(
             session_id,
         )
 
-        event["latency_ms"] = round(
-            (time.perf_counter() - start_time) * 1000
-        )
+        event["latency_ms"] = round((time.perf_counter() - start_time) * 1000)
 
         return event
 
@@ -154,10 +150,7 @@ def capture_event(
         error_code = "connection_error"
 
     except requests.exceptions.HTTPError as error:
-        if (
-            error.response is not None
-            and error.response.status_code == 404
-        ):
+        if error.response is not None and error.response.status_code == 404:
             error_code = "model_unavailable"
         else:
             error_code = "http_error"
@@ -171,9 +164,7 @@ def capture_event(
     except (ValueError, KeyError, TypeError):
         error_code = "invalid_response"
 
-    latency_ms = round(
-        (time.perf_counter() - start_time) * 1000
-    )
+    latency_ms = round((time.perf_counter() - start_time) * 1000)
 
     return create_failure_event(
         agent_id,

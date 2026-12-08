@@ -134,9 +134,7 @@ def test_http_failure(monkeypatch, status_code, error_code):
     response = requests.Response()
     response.status_code = status_code
 
-    error = requests.exceptions.HTTPError(
-        response=response
-    )
+    error = requests.exceptions.HTTPError(response=response)
 
     monkeypatch.setattr(
         collector,

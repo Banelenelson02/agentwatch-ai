@@ -47,10 +47,7 @@ def test_shared_session_id(mock_capture):
         agent_id="education_agent",
     )
 
-    session_ids = {
-        event["session_id"]
-        for event in events
-    }
+    session_ids = {event["session_id"] for event in events}
 
     assert len(session_ids) == 1
 
@@ -66,10 +63,7 @@ def test_separate_batch_sessions(mock_capture):
         agent_id="education_agent",
     )
 
-    assert (
-        first_batch[0]["session_id"]
-        != second_batch[0]["session_id"]
-    )
+    assert first_batch[0]["session_id"] != second_batch[0]["session_id"]
 
 
 def test_unique_event_ids(mock_capture):
@@ -78,10 +72,7 @@ def test_unique_event_ids(mock_capture):
         agent_id="education_agent",
     )
 
-    event_ids = {
-        event["event_id"]
-        for event in events
-    }
+    event_ids = {event["event_id"] for event in events}
 
     assert len(event_ids) == len(events)
 
@@ -138,7 +129,4 @@ def test_custom_model(mock_capture):
 
     assert events[0]["model_id"] == "gemma3:1b"
 
-    assert (
-        mock_capture.call_args.kwargs["model"]
-        == "gemma3:1b"
-    )
+    assert mock_capture.call_args.kwargs["model"] == "gemma3:1b"
