@@ -14,3 +14,36 @@ Example (illustrative):
 ```
 
 A model request succeeding does not imply correctness. Evaluate independently using known answers and a versioned benchmark. Join evaluations by parent_event_id; defer unresolved parents rather than silently discard. Distinguish missing values from zero. Unsupported versions are quarantined. Real and synthetic metrics remain separate by default. Formal machine-readable schemas and fixtures are a next implementation task.
+
+## Telemetry collection conventions
+
+### Latency
+
+Events produced by capture_event() measure end-to-end
+elapsed request time in milliseconds using perf_counter().
+
+Direct normalize_telemetry() calls use Ollama's reported
+internal duration. These are intermediate records and
+should not be persisted as final collected telemetry.
+
+### Event identity and replay
+
+Each new inference attempt receives a unique event ID.
+Replaying an existing event must preserve its original ID.
+
+The JSONL writer preserves event identifiers without
+modifying the records.
+
+Duplicate detection and idempotent loading will be
+implemented during the ETL and warehouse phases.
+
+### Privacy
+
+Persist operational metadata only. Private prompts,
+generated responses and credentials must not be stored
+in telemetry datasets.
+
+### Known limitations
+
+JSONL writes are not yet atomic, and persistent retry
+recovery is not yet implemented.

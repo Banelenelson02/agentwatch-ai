@@ -183,3 +183,50 @@ def test_invalid_response(
 
     assert event["status"] == "failure"
     assert event["error_code"] == "invalid_response"
+
+
+def test_success_end_to_end_latency(monkeypatch, raw_response):
+    monkeypatch.setattr(
+        collector,
+        "collect_telemetry",
+        Mock(return_value=raw_response),
+    )
+
+    monkeypatch.setattr(
+        collector.time,
+        "perf_counter",
+        Mock(side_effect=[10.0, 12.5]),
+    )
+
+    event = collector.capture_event(
+        "What is SQL?",
+        "database_agent",
+        "session_001",
+    )
+
+    assert event["status"] == "success"
+    assert event["latency_ms"] == 2500
+
+
+def test_failure_end_to_end_latency(monkeypatch):
+    monkeypatch.setattr(
+        collector,
+        "collect_telemetry",
+        Mock(side_effect=requests.exceptions.Timeout()),
+    )
+
+    monkeypatch.setattr(
+        collector.time,
+        "perf_counter",
+        Mock(side_effect=[10.0, 15.0]),
+    )
+
+    event = collector.capture_event(
+        "What is SQL?",
+        "database_agent",
+        "session_001",
+    )
+
+    assert event["status"] == "failure"
+    assert event["latency_ms"] == 5000
+    assert event["error_code"] == "timeout"
